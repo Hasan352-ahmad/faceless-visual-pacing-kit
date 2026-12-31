@@ -1,0 +1,175 @@
+{
+  "name": "auto-caption-presets",
+  "version": "1.0.0",
+  "description": "Clean, documentary-grade caption presets designed for Whisper word-level timestamps and Remotion / FFmpeg rendering.",
+  "whisperChunkingDefaults": {
+    "maxWordsPerCue": 5,
+    "maxCharsPerLine": 32,
+    "maxLines": 2,
+    "minCueDurationMs": 650,
+    "maxCueDurationMs": 2800,
+    "breakOnPunctuation": [".", ",", "—", "?", "!", ";", ":"],
+    "avoidOrphanWords": true
+  },
+  "safeAreas": {
+    "landscape_16_9": {
+      "width": 1920,
+      "height": 1080,
+      "bottomMarginPx": 92,
+      "horizontalMarginPx": 180
+    },
+    "vertical_9_16": {
+      "width": 1080,
+      "height": 1920,
+      "bottomMarginPx": 340,
+      "horizontalMarginPx": 96
+    }
+  },
+  "presets": {
+    "editorial-serif": {
+      "id": "editorial-serif",
+      "label": "Editorial Documentary",
+      "mood": "Prestige film, calm, high authority",
+      "bestFor": ["history", "biographies", "science essays"],
+      "font": {
+        "family": "'Newsreader', 'Georgia', serif",
+        "weight": 500,
+        "sizePx": 48,
+        "lineHeight": 1.24,
+        "letterSpacingEm": 0.005,
+        "textTransform": "none"
+      },
+      "colors": {
+        "text": "#F6F2E9",
+        "inactiveWord": "rgba(246, 242, 233, 0.58)",
+        "activeWord": "#F5B841",
+        "emphasisWord": "#FFFFFF",
+        "background": "rgba(12, 13, 16, 0.62)",
+        "stroke": "none"
+      },
+      "container": {
+        "padding": "12px 26px",
+        "borderRadiusPx": 6,
+        "backdropBlurPx": 8,
+        "border": "1px solid rgba(246, 242, 233, 0.14)",
+        "textAlign": "center",
+        "shadow": "0 8px 28px rgba(0, 0, 0, 0.42)"
+      },
+      "animation": {
+        "enter": "fade_up",
+        "durationMs": 160,
+        "activeWordScale": 1.0,
+        "activeWordHighlight": "color_shift"
+      }
+    },
+    "technical-hud": {
+      "id": "technical-hud",
+      "label": "Technical Blueprint HUD",
+      "mood": "Precision engineering, schematic, crisp",
+      "bestFor": ["mechanical cutaways", "aviation", "hardware explainers"],
+      "font": {
+        "family": "'JetBrains Mono', 'Fira Code', monospace",
+        "weight": 600,
+        "sizePx": 38,
+        "lineHeight": 1.28,
+        "letterSpacingEm": 0.04,
+        "textTransform": "uppercase"
+      },
+      "colors": {
+        "text": "#E7F4F6",
+        "inactiveWord": "rgba(195, 224, 230, 0.52)",
+        "activeWord": "#38BDF8",
+        "emphasisWord": "#F97316",
+        "background": "rgba(9, 14, 20, 0.82)",
+        "stroke": "none"
+      },
+      "container": {
+        "padding": "10px 22px",
+        "borderRadiusPx": 4,
+        "backdropBlurPx": 10,
+        "border": "1px solid rgba(56, 189, 248, 0.35)",
+        "textAlign": "left",
+        "shadow": "0 0 0 1px rgba(56, 189, 248, 0.12), 0 10px 30px rgba(0, 0, 0, 0.5)"
+      },
+      "animation": {
+        "enter": "type_reveal",
+        "durationMs": 120,
+        "activeWordScale": 1.02,
+        "activeWordHighlight": "underline_bar"
+      }
+    },
+    "bold-kinetic": {
+      "id": "bold-kinetic",
+      "label": "Kinetic Retention",
+      "mood": "Fast, punchy, mobile-friendly clarity",
+      "bestFor": ["YouTube Shorts", "Reels", "high-tempo explainers"],
+      "font": {
+        "family": "'Space Grotesk', 'Inter', system-ui, sans-serif",
+        "weight": 800,
+        "sizePx": 58,
+        "lineHeight": 1.12,
+        "letterSpacingEm": -0.02,
+        "textTransform": "uppercase"
+      },
+      "colors": {
+        "text": "#FFFFFF",
+        "inactiveWord": "rgba(255, 255, 255, 0.68)",
+        "activeWord": "#111318",
+        "emphasisWord": "#F59E0B",
+        "background": "transparent",
+        "activeWordPill": "#F59E0B",
+        "stroke": "2px #090A0D"
+      },
+      "container": {
+        "padding": "6px 14px",
+        "borderRadiusPx": 10,
+        "backdropBlurPx": 0,
+        "border": "none",
+        "textAlign": "center",
+        "shadow": "0 6px 20px rgba(0, 0, 0, 0.68)"
+      },
+      "animation": {
+        "enter": "spring_pop",
+        "durationMs": 110,
+        "activeWordScale": 1.08,
+        "activeWordHighlight": "pill_bg"
+      }
+    },
+    "minimal-subtitle": {
+      "id": "minimal-subtitle",
+      "label": "Minimal Cinema",
+      "mood": "Unobtrusive, timeless, zero clutter",
+      "bestFor": ["long-form documentaries", "ambient narration", "international audiences"],
+      "font": {
+        "family": "'Inter', system-ui, -apple-system, sans-serif",
+        "weight": 500,
+        "sizePx": 42,
+        "lineHeight": 1.32,
+        "letterSpacingEm": 0.01,
+        "textTransform": "none"
+      },
+      "colors": {
+        "text": "#F8FAFC",
+        "inactiveWord": "#F8FAFC",
+        "activeWord": "#F8FAFC",
+        "emphasisWord": "#FCD34D",
+        "background": "rgba(0, 0, 0, 0.48)",
+        "stroke": "none"
+      },
+      "container": {
+        "padding": "8px 18px",
+        "borderRadiusPx": 4,
+        "backdropBlurPx": 4,
+        "border": "none",
+        "textAlign": "center",
+        "shadow": "0 4px 16px rgba(0, 0, 0, 0.4)"
+      },
+      "animation": {
+        "enter": "fade",
+        "durationMs": 140,
+        "activeWordScale": 1.0,
+        "activeWordHighlight": "none"
+      }
+    }
+  }
+}

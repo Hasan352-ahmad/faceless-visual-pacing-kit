@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>faceless-visual-pacing-kit — 5-Second Visual Pacing &amp; Cutaway Starter</title>
+  <meta
+    name="description"
+    content="Open-source 5-second visual pacing rules, documentary caption presets, and Remotion cutaway diagram starters. Preview timelines live and copy JSON configs in one click."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <!-- Optional lightweight Three.js ambient blueprint layer -->
+  <canvas id="bg-three" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="faceless-visual-pacing-kit home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">faceless-visual-pacing-kit</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#timeline">Timeline</a>
+        <a href="#cutaways">Cutaways</a>
+        <a href="#configs">Configs</a>
+        <a class="nav-pill" href="README.md">Docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">OPEN-SOURCE REMOTION + WHISPER + FFMPEG KIT</div>
+          <h1>Keep every faceless video moving every <span class="accent">5 seconds</span>.</h1>
+          <p class="hero-lead">
+            Enforce hard visual changes, prevent repetitive looping clips, preview labeled
+            cutaway diagram presets, and copy production-ready JSON configs — zero backend,
+            zero API keys, ready for GitHub Pages.
+          </p>
+          <div class="hero-actions">
+            <a href="#timeline" class="btn btn-primary">Preview 5s Timeline</a>
+            <button type="button" class="btn btn-secondary" id="hero-copy-rules">
+              Copy Pacing Rules JSON
+            </button>
+          </div>
+        </div>
+        <div class="hero-metrics" aria-label="Kit specifications">
+          <div class="metric-card">
+            <span class="metric-value">5.0s</span>
+            <span class="metric-label">Max Visual Hold</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value">4</span>
+            <span class="metric-label">Cutaway Presets</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value">4</span>
+            <span class="metric-label">Caption Styles</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value">MIT</span>
+            <span class="metric-label">Open Source License</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5-Second Visual Pacing Timeline Preview -->
+    <section id="timeline" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">01 // INTERACTIVE PREVIEW</div>
+            <h2>5-Second Visual Pacing Timeline</h2>
+            <p class="section-sub">
+              Driven by <code>examples/sample-script-timeline.json</code> and validated live
+              against <code>templates/5sec-pacing-rules.json</code>.
+            </p>
+          </div>
+          <div class="rule-pill-group">
+            <label class="slider-control" for="max-hold-slider">
+              <span>Rule max hold: <strong id="max-hold-value">5.0s</strong></span>
+              <input type="range" id="max-hold-slider" min="2.5" max="6.0" step="0.5" value="5.0" />
+            </label>
+            <div class="status-badge status-pass" id="timeline-audit-badge">
+              9/9 scenes pass
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-shell">
+          <div class="stage-grid">
+            <!-- 16:9 Live Preview Viewport -->
+            <div class="viewport-wrap">
+              <div class="viewport" id="preview-viewport">
+                <canvas id="stage-canvas" width="960" height="540"></canvas>
+
+                <!-- Top HUD Overlay -->
+                <div class="hud-top">
+                  <div class="hud-left">
+                    <span class="hud-chip" id="hud-scene-id">S01</span>
+                    <span class="hud-chip hud-chip-muted" id="hud-phase">HOOK</span>
+                    <span class="hud-chip hud-chip-cyan" id="hud-transition">HARD CUT</span>
+                  </div>
+                  <div class="hud-right">
+                    <div class="hold-meter" title="Time remaining before next mandatory visual change">
+                      <span class="hold-meter-label">BEAT</span>
+                      <span class="hold-meter-time" id="hud-beat-timer">0.0s / 3.5s</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Transition Flash / Sweep Overlay -->
+                <div class="transition-fx" id="transition-fx" aria-hidden="true"></div>
+
+                <!-- Live Caption Overlay -->
+                <div class="caption-layer" id="caption-layer">
+                  <div class="caption-box" id="caption-box"></div>
+                </div>
+
+                <!-- Bottom Pacing Progress Hairline -->
+                <div class="stage-progress-track" aria-hidden="true">
+                  <div class="stage-progress-fill" id="stage-progress-fill"></div>
+                </div>
+              </div>
+
+              <!-- Transport Controls -->
+              <div class="transport-bar">
+                <div class="transport-left">
+                  <button type="button" class="btn-icon" id="btn-prev" title="Previous scene" aria-label="Previous scene">⏮</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-play">Play</button>
+                  <button type="button" class="btn-icon" id="btn-next" title="Next scene" aria-label="Next scene">⏭</button>
+                  <button type="button" class="btn-icon" id="btn-restart" title="Restart timeline" aria-label="Restart timeline">↺</button>
+                  <span class="timecode" id="timecode-readout">00.0s / 40.0s</span>
+                </div>
+                <div class="transport-right">
+                  <label class="inline-select" for="caption-preset-select">
+                    <span>Caption</span>
+                    <select id="caption-preset-select">
+                      <option value="scene-default">Scene Default</option>
+                      <option value="editorial-serif">Editorial Documentary</option>
+                      <option value="technical-hud">Technical Blueprint HUD</option>
+                      <option value="bold-kinetic">Kinetic Retention</option>
+                      <option value="minimal-subtitle">Minimal Cinema</option>
+                    </select>
+                  </label>
+                  <label class="inline-select" for="speed-select">
+                    <span>Speed</span>
+                    <select id="speed-select">
+                      <option value="0.75">0.75x</option>
+                      <option value="1" selected>1.0x</option>
+                      <option value="1.5">1.5x</option>
+                      <option value="2">2.0x</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active Scene Inspector -->
+            <aside class="inspector-panel" aria-label="Active scene details">
+              <div class="inspector-header">
+                <span class="inspector-kicker">ACTIVE BEAT</span>
+                <span class="scene-rule-pill pass" id="active-rule-pill">PASS</span>
+              </div>
+              <h3 class="inspector-title" id="inspector-title">S01 — Hook Beat</h3>
+              <p class="inspector-narration" id="inspector-narration">
+                “No battery. No microchip. Just steel springs slicing time into tiny clicks.”
+              </p>
+              <dl class="meta-grid">
+                <div>
+                  <dt>Shot Type</dt>
+                  <dd id="meta-shot">macro_detail</dd>
+                </div>
+                <div>
+                  <dt>Transition In</dt>
+                  <dd id="meta-transition">hard_cut</dd>
+                </div>
+                <div>
+                  <dt>Camera Move</dt>
+                  <dd id="meta-camera">slow_push_in</dd>
+                </div>
+                <div>
+                  <dt>SFX Cue</dt>
+                  <dd id="meta-sfx">crisp_tick_riser</dd>
+                </div>
+                <div>
+                  <dt>Visual Asset</dt>
+                  <dd id="meta-asset">watch_balance_macro</dd>
+                </div>
+                <div>
+                  <dt>Loop Check</dt>
+                  <dd id="meta-loop">0 loops (clean)</dd>
+                </div>
+              </dl>
+              <div class="note-box" id="inspector-note">
+                Open immediately on motion at frame 0. Zero logo intro.
+              </div>
+            </aside>
+          </div>
+
+          <!-- Interactive Multi-Beat Timeline Track -->
+          <div class="timeline-track-shell">
+            <div class="ruler-row" id="timeline-ruler" aria-hidden="true"></div>
+            <div class="track-row" id="timeline-blocks" role="list" aria-label="Scene timeline blocks"></div>
+            <div class="timeline-legend">
+              <span><i class="dot dot-pass"></i> ≤ max hold</span>
+              <span><i class="dot dot-warn"></i> exceeds rule</span>
+              <span><i class="diamond"></i> pattern interrupt</span>
+              <span class="legend-hint">Click any scene block to jump</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cutaway Diagram Presets Inspector -->
+    <section id="cutaways" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">02 // CUTAWAY PRESET LAB</div>
+            <h2>Sample Cutaway Diagram Presets</h2>
+            <p class="section-sub">
+              Inspect exploded mechanical layers before wiring props into
+              <code>templates/cutaway-diagram-base.tsx</code>.
+            </p>
+          </div>
+          <div class="preset-tabs" id="cutaway-preset-tabs" role="tablist" aria-label="Cutaway presets"></div>
+        </div>
+
+        <div class="cutaway-grid">
+          <div class="cutaway-canvas-card">
+            <canvas id="cutaway-canvas" width="840" height="500"></canvas>
+            <div class="cutaway-controls">
+              <label class="slider-control" for="explode-slider">
+                <span>Explode Reveal: <strong id="explode-value">78%</strong></span>
+                <input type="range" id="explode-slider" min="0" max="100" step="1" value="78" />
+              </label>
+              <label class="slider-control" for="tilt-slider">
+                <span>Perspective Tilt: <strong id="tilt-value">100%</strong></span>
+                <input type="range" id="tilt-slider" min="55" max="145" step="1" value="100" />
+              </label>
+              <div class="toggle-group">
+                <button type="button" class="toggle-btn active" id="toggle-callouts">Labels</button>
+                <button type="button" class="toggle-btn active" id="toggle-section">Section Line</button>
+                <button type="button" class="toggle-btn" id="toggle-xray">X-Ray</button>
+                <button type="button" class="toggle-btn active" id="toggle-breathe">Animate</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cutaway-meta-card">
+            <div class="inspector-header">
+              <span class="inspector-kicker" id="cutaway-subtitle">WATCH MOVEMENT</span>
+              <button type="button" class="btn btn-secondary btn-xs" id="copy-preset-json">
+                Copy Preset JSON
+              </button>
+            </div>
+            <h3 id="cutaway-title">Mechanical Escapement</h3>
+            <p class="cutaway-desc" id="cutaway-desc">
+              Four stacked steel and brass layers engineered to release stored torque in precise ticks.
+            </p>
+            <ul class="layer-list" id="layer-list"></ul>
+            <div class="snippet-wrap">
+              <div class="snippet-bar">
+                <span>Remotion Props JSON</span>
+                <span id="preset-layer-count">4 layers</span>
+              </div>
+              <pre class="code-preview code-preview-sm"><code id="preset-json-code"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- One-Click Config Vault -->
+    <section id="configs" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">03 // COPY &amp; DOWNLOAD</div>
+            <h2>Template Config Vault</h2>
+            <p class="section-sub">
+              Every file below is loaded directly from this repository so your preview and copied config stay in sync.
+            </p>
+          </div>
+        </div>
+
+        <div class="vault-card">
+          <div class="vault-toolbar">
+            <div class="vault-tabs" id="vault-tabs" role="tablist" aria-label="Repository config files">
+              <button type="button" class="vault-tab active" data-file="rules" role="tab">
+                5sec-pacing-rules.json
+              </button>
+              <button type="button" class="vault-tab" data-file="captions" role="tab">
+                auto-caption-presets.json
+              </button>
+              <button type="button" class="vault-tab" data-file="timeline" role="tab">
+                sample-script-timeline.json
+              </button>
+              <button type="button" class="vault-tab" data-file="cutaway" role="tab">
+                cutaway-diagram-base.tsx
+              </button>
+            </div>
+            <div class="vault-actions">
+              <span class="file-meta" id="vault-file-meta">templates/5sec-pacing-rules.json</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="vault-download-btn">Download</button>
+              <button type="button" class="btn btn-primary btn-sm" id="vault-copy-btn">Copy Config</button>
+            </div>
+          </div>
+          <pre class="code-preview"><code id="vault-code">Loading template...</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>faceless-visual-pacing-kit</strong> · MIT License · Built for GitHub Pages (zero backend)
+      </div>
+      <div class="footer-stack">
+        <span>Remotion</span>
+        <span>·</span>
+        <span>Whisper</span>
+        <span>·</span>
+        <span>FFmpeg</span>
+        <span>·</span>
+        <a href="README.md">README</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Optional lightweight Three.js ambient wireframe background (fails gracefully offline) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

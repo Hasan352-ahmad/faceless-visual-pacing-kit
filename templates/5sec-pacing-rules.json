@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "5sec-pacing-rules",
+  "version": "1.0.0",
+  "description": "Production rules that enforce meaningful visual changes at least every 5 seconds and prevent repetitive or looping footage in faceless documentary videos.",
+  "timing": {
+    "targetFps": 30,
+    "minHoldSeconds": 1.5,
+    "targetBeatSeconds": 3.8,
+    "maxHoldSeconds": 5.0,
+    "hardCutMaxGapSeconds": 5.0,
+    "introHookMaxHoldSeconds": 2.5,
+    "introWindowSeconds": 15.0,
+    "patternInterruptIntervalSeconds": 15.0,
+    "audioLeadFrames": 3,
+    "notes": "Every narration beat should trigger a distinct visual change before maxHoldSeconds elapses. The first 15 seconds use tighter holds to earn viewer retention."
+  },
+  "visualChangeTypes": [
+    {
+      "id": "hard_cut",
+      "label": "Hard Cut",
+      "countsAsReset": true,
+      "minContrastDelta": 0.35,
+      "description": "Complete scene or angle switch with noticeably different composition."
+    },
+    {
+      "id": "framing_shift",
+      "label": "Framing Shift",
+      "countsAsReset": true,
+      "minScaleDelta": 0.18,
+      "description": "Punch-in/out or re-crop across at least 18% scale change (e.g., wide to macro)."
+    },
+    {
+      "id": "layer_reveal",
+      "label": "Cutaway / Layer Reveal",
+      "countsAsReset": true,
+      "minNewElements": 1,
+      "description": "Mechanical cutaway peel, exploded stack shift, or labeled schematic callout entering frame."
+    },
+    {
+      "id": "camera_motion",
+      "label": "Directional Camera Move",
+      "countsAsReset": true,
+      "minDisplacementPercent": 12,
+      "description": "Deliberate pan, dolly, orbit, or parallax slide that changes the focal anchor."
+    },
+    {
+      "id": "graphic_overlay",
+      "label": "Data / Label Overlay",
+      "countsAsReset": false,
+      "description": "Lower-third, number counter, or subtitle swap alone does NOT reset the 5-second visual timer."
+    }
+  ],
+  "antiRepetition": {
+    "forbidConsecutiveSameShotType": true,
+    "forbidConsecutiveSameTransition": true,
+    "forbidConsecutiveSameColorMood": false,
+    "forbidPingPongLoops": true,
+    "maxLoopRepeatsPerClip": 1,
+    "minBeatsBeforeAssetReuse": 4,
+    "maxStaticFramePercent": 15,
+    "maxSameCameraDirectionStreak": 2,
+    "similarityThreshold": {
+      "perceptualHashMaxDistance": 10,
+      "notes": "Flag adjacent scenes whose visual similarity score exceeds 90% so two shots that look nearly identical do not play back-to-back."
+    },
+    "allowedBackgroundMotionOnly": false
+  },
+  "shotTaxonomy": [
+    "wide_establishing",
+    "cutaway_exploded",
+    "macro_detail",
+    "blueprint_diagram",
+    "cross_section",
+    "data_comparison",
+    "split_screen",
+    "top_down_schematic",
+    "kinetic_typography"
+  ],
+  "transitionTaxonomy": [
+    "hard_cut",
+    "match_cut",
+    "zoom_punch",
+    "whip_pan",
+    "layer_wipe",
+    "iris_focus",
+    "dip_to_black",
+    "slide_reveal"
+  ],
+  "energyCurve": {
+    "hook": {
+      "rangePercent": [0, 15],
+      "recommendedBeatsPerMinute": 20,
+      "preferredTransitions": ["hard_cut", "zoom_punch", "match_cut"]
+    },
+    "build": {
+      "rangePercent": [15, 70],
+      "recommendedBeatsPerMinute": 14,
+      "preferredTransitions": ["layer_wipe", "slide_reveal", "match_cut", "whip_pan"]
+    },
+    "climax": {
+      "rangePercent": [70, 90],
+      "recommendedBeatsPerMinute": 18,
+      "preferredTransitions": ["zoom_punch", "hard_cut", "iris_focus"]
+    },
+    "outro": {
+      "rangePercent": [90, 100],
+      "recommendedBeatsPerMinute": 12,
+      "preferredTransitions": ["dip_to_black", "layer_wipe", "hard_cut"]
+    }
+  },
+  "validationRules": [
+    {
+      "id": "MAX_HOLD_EXCEEDED",
+      "severity": "error",
+      "condition": "scene.durationSec > timing.maxHoldSeconds",
+      "fix": "Split the narration beat and introduce a cutaway reveal, angle change, or macro insert."
+    },
+    {
+      "id": "HOOK_TOO_SLOW",
+      "severity": "warning",
+      "condition": "scene.startSec < timing.introWindowSeconds && scene.durationSec > timing.introHookMaxHoldSeconds * 2",
+      "fix": "Tighten opening cuts to keep the hook moving rapidly."
+    },
+    {
+      "id": "REPEATED_SHOT_TYPE",
+      "severity": "error",
+      "condition": "scene.shotType === prevScene.shotType",
+      "fix": "Alternate shot types (for example, cutaway_exploded -> macro_detail -> blueprint_diagram)."
+    },
+    {
+      "id": "REPEATED_TRANSITION",
+      "severity": "warning",
+      "condition": "scene.transitionIn === prevScene.transitionIn",
+      "fix": "Vary the transition type so rhythm feels intentional rather than mechanical."
+    },
+    {
+      "id": "ASSET_REUSE_TOO_SOON",
+      "severity": "error",
+      "condition": "assetGapBeats < antiRepetition.minBeatsBeforeAssetReuse",
+      "fix": "Replace with a distinct angle, cutaway layer, or fresh B-roll plate."
+    },
+    {
+      "id": "LOOP_ABUSE",
+      "severity": "error",
+      "condition": "scene.loopCount > antiRepetition.maxLoopRepeatsPerClip || scene.isPingPongLoop === true",
+      "fix": "Trim the beat or add a second visual layer instead of looping the same clip."
+    },
+    {
+      "id": "MISSING_PATTERN_INTERRUPT",
+      "severity": "warning",
+      "condition": "secondsSinceLastInterrupt > timing.patternInterruptIntervalSeconds",
+      "fix": "Add a brief contrast beat: sound riser, X-ray flip, callout zoom, or silence drop."
+    }
+  ]
+}
