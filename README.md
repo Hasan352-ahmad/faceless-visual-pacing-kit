@@ -1,8 +1,16 @@
 # faceless-visual-pacing-kit
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-f59e0b?style=for-the-badge&logo=githubpages&logoColor=white)](https://hasan352-ahmad.github.io/faceless-visual-pacing-kit/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8?style=for-the-badge)](LICENSE)
+[![Remotion Ready](https://img.shields.io/badge/Remotion-Cutaway%20Starter-10b981?style=for-the-badge)](templates/cutaway-diagram-base.tsx)
+
+> **Live Demo:** [https://hasan352-ahmad.github.io/faceless-visual-pacing-kit/](https://hasan352-ahmad.github.io/faceless-visual-pacing-kit/)
+
 An open-source starter kit for **faceless documentary and explainer videos** that enforces a visual change at least every **5 seconds**, avoids repetitive looping footage, and gives you ready-to-copy configs for **Remotion**, **Whisper**, and **FFmpeg**.
 
 No backend. No API keys. Ready for **GitHub Pages** out of the box.
+
+![faceless-visual-pacing-kit interactive showcase preview](assets/preview.png)
 
 ---
 
